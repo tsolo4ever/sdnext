@@ -84,5 +84,28 @@ do not substitute an unreviewed repository dependency installation.
 
 ## Approval gate
 
-Implementation touches six files and must not begin until the user explicitly
-approves this repository-specific scope.
+The user approved the six-file repository-specific scope before implementation.
+
+## Implementation result
+
+Completed on 2026-09-25 in commit `b3b75ced6`.
+
+- Merged the personal workflow and current Agent Collab lifecycle into the root
+  `AGENTS.md` while preserving SD.Next's narrower guidance entry points.
+- Added narrow Git visibility rules for `.agents/collab/` and `.githooks/`;
+  transient locks remain ignored.
+- Installed the tested hooks with executable modes and LF enforcement.
+- Installed the exact-path pull-request guard using `actions/checkout@v7`.
+- Configured this clone's local `core.hooksPath` as `.githooks`.
+
+Validation completed:
+
+- Installed hooks and workflow matched the finalized templates byte-for-byte.
+- Focused Agent Collab template/hook suite: 10 passed.
+- Workflow YAML parse and `git diff --check`: passed.
+- Both hooks are tracked as mode `100755` and contain LF line endings.
+- The pre-commit hook ran successfully for the implementation commit.
+- `shellcheck`, `actionlint`, and `yamllint` were not installed.
+
+The four pre-existing modified submodules were not staged, reset, or changed,
+and no `.agents/collab/` records were created during deployment.
