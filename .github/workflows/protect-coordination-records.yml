@@ -1,0 +1,101 @@
+name: Protect coordination records
+
+# Agent Collab records are committed on the operator machine, not authored in
+# pull requests. This guard also protects the installed hooks and this workflow
+# from being changed in the same pull request that rewrites record history.
+# Make this job a required status check in the target branch's protection rules.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  reject-protected-paths:
+    name: Reject changes to protected paths
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out full history
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Detect protected-path changes
+        id: detect
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          protected=(
+            '.agents'
+            '.agents/**'
+            '.githooks/pre-commit'
+            '.githooks/post-commit'
+            '.github/workflows/protect-coordination-records.yml'
+          )
+
+          violations="$(git diff --name-only --diff-filter=ACDMRT \
+            "$BASE_SHA" "$HEAD_SHA" -- "${protected[@]}")"
+
+          {
+            echo 'files<<VIOLATIONS_EOF'
+            echo "$violations"
+            echo 'VIOLATIONS_EOF'
+          } >> "$GITHUB_OUTPUT"
+
+          if [ -n "$violations" ]; then
+            echo 'found=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'found=false' >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Pass
+        if: steps.detect.outputs.found == 'false'
+        run: echo "No protected paths changed."
+
+      - name: Report and reject
+        if: steps.detect.outputs.found == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          FILES: ${{ steps.detect.outputs.files }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          {
+            echo '**Rejected: this PR changes Agent Collab protected paths.**'
+            echo
+            echo 'Coordination records are append-only history written on the'
+            echo 'operator machine. The installed hooks and this workflow protect'
+            echo 'that history and must be changed separately.'
+            echo
+            echo 'Offending paths:'
+            echo
+            echo '```text'
+            echo "$FILES"
+            echo '```'
+            echo
+            echo 'Remove these paths from the branch, then update the PR.'
+          } > comment.md
+
+          if ! gh pr comment "$PR_NUMBER" --body-file comment.md; then
+            echo '::warning::Could not post a PR comment; see the job summary.'
+          fi
+
+          {
+            echo '## Protected Agent Collab paths changed'
+            echo
+            echo '```text'
+            echo "$FILES"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          echo '::error::PR changes Agent Collab protected paths.'
+          exit 1

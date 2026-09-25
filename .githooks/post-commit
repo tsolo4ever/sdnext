@@ -1,0 +1,67 @@
+#!/bin/sh
+#
+# Commit eligible Agent Collab changes separately after a project commit.
+#
+# Enable once per clone:
+#     git config core.hooksPath .githooks
+#
+# The nested commit still runs pre-commit. Skip this automation once with:
+#     SKIP_AGENT_CHORE=1 git commit ...
+
+set -eu
+
+[ "${AGENT_COLLAB_CHORE:-}" = "1" ] && exit 0
+[ "${SKIP_AGENT_CHORE:-}" = "1" ] && exit 0
+
+# Hook-local values can point nested Git commands at a temporary index.
+unset GIT_INDEX_FILE GIT_DIR GIT_WORK_TREE GIT_PREFIX 2>/dev/null || true
+
+git_dir="$(git rev-parse --git-dir)"
+
+for marker in rebase-merge rebase-apply MERGE_HEAD CHERRY_PICK_HEAD BISECT_LOG; do
+  if [ -e "$git_dir/$marker" ]; then
+    exit 0
+  fi
+done
+
+git symbolic-ref --quiet HEAD >/dev/null 2>&1 || exit 0
+
+# A path-limited commit can leave work staged in the real index. Do not alter or
+# accidentally include it in the nested coordination commit.
+if ! git diff --cached --quiet --ignore-submodules --; then
+  echo "post-commit: skipped coordination commit because staged work remains." >&2
+  exit 0
+fi
+
+eligible_status="$(git status --porcelain --untracked-files=all -- \
+  '.agents/collab' ':(exclude,top).agents/collab/locks/**')"
+if [ -z "$eligible_status" ]; then
+  exit 0
+fi
+
+parent="$(git rev-parse --short HEAD)"
+subject="$(git log -1 --pretty=%s HEAD)"
+
+AGENT_COLLAB_CHORE=1 git add -A -- \
+  '.agents/collab' ':(exclude,top).agents/collab/locks/**'
+
+if git diff --cached --quiet -- \
+  '.agents/collab' ':(exclude,top).agents/collab/locks/**'; then
+  exit 0
+fi
+
+if AGENT_COLLAB_CHORE=1 git commit --quiet \
+     -m "chore(agents): coordination records after ${parent}" \
+     -m "Follows ${parent} (${subject})."
+then
+  echo "post-commit: recorded coordination records after ${parent}."
+else
+  AGENT_COLLAB_CHORE=1 git restore --staged -- .agents/collab 2>/dev/null || true
+  echo >&2
+  echo "post-commit: WARNING - coordination records were not committed." >&2
+  echo "  Commit ${parent} succeeded; only the follow-up commit failed." >&2
+  echo "  Inspect with: git status -- .agents/collab" >&2
+  echo >&2
+fi
+
+exit 0

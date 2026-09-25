@@ -1,0 +1,82 @@
+#!/bin/sh
+#
+# Keep Agent Collab records separate and preserve append-only history.
+#
+# Enable once per clone:
+#     git config core.hooksPath .githooks
+#
+# This is an accidental-change guardrail, not a security boundary. A caller can
+# bypass it with --no-verify. For a deliberate immutable-record repair, use:
+#     ALLOW_RECORD_REWRITE=1 git commit ...
+
+set -eu
+
+IMMUTABLE='.agents/collab/boards
+.agents/collab/checkpoints
+.agents/collab/handoffs
+.agents/collab/finalizations
+.agents/collab/tasks'
+
+staged_paths="$(git diff --cached --name-only --diff-filter=ACDMRT || true)"
+coordination_paths="$(printf '%s\n' "$staged_paths" | grep '^\.agents/collab/' || true)"
+ordinary_paths="$(printf '%s\n' "$staged_paths" | grep -v '^\.agents/collab/' || true)"
+
+if [ -n "$coordination_paths" ] && [ -n "$ordinary_paths" ]; then
+  echo "pre-commit: refusing to mix coordination and project changes." >&2
+  echo >&2
+  echo "  Coordination paths:" >&2
+  printf '%s\n' "$coordination_paths" | sed 's/^/    /' >&2
+  echo >&2
+  echo "  Project paths:" >&2
+  printf '%s\n' "$ordinary_paths" | sed 's/^/    /' >&2
+  echo >&2
+  echo "  Commit the project paths first. The post-commit hook can then" >&2
+  echo "  capture eligible coordination changes in a separate commit." >&2
+  echo >&2
+  exit 1
+fi
+
+staged_locks="$(git diff --cached --name-only --diff-filter=ACDMRT -- \
+  '.agents/collab/locks' || true)"
+if [ -n "$staged_locks" ]; then
+  echo "pre-commit: refusing to commit transient lock files." >&2
+  echo >&2
+  printf '%s\n' "$staged_locks" | sed 's/^/    /' >&2
+  echo >&2
+  echo "  Unstage them with:" >&2
+  echo >&2
+  echo "      git restore --staged -- .agents/collab/locks" >&2
+  echo >&2
+  exit 1
+fi
+
+if [ "${ALLOW_RECORD_REWRITE:-}" = "1" ]; then
+  echo "pre-commit: ALLOW_RECORD_REWRITE=1 - append-only check skipped." >&2
+  exit 0
+fi
+
+violations=''
+for dir in $IMMUTABLE; do
+  found="$(git diff --cached --name-status --diff-filter=MDRT -- "$dir" || true)"
+  if [ -n "$found" ]; then
+    violations="${violations}${found}
+"
+  fi
+done
+
+if [ -n "$(printf '%s' "$violations" | tr -d '[:space:]')" ]; then
+  echo "pre-commit: refusing to rewrite immutable coordination records." >&2
+  echo >&2
+  printf '%s' "$violations" | sed '/^$/d; s/^/    /' >&2
+  echo >&2
+  echo "  New records are allowed; modifying, deleting, renaming, or changing" >&2
+  echo "  the type of an existing record destroys evidence other agents use." >&2
+  echo >&2
+  echo "  Restore the records, or state a deliberate repair explicitly:" >&2
+  echo >&2
+  echo "      ALLOW_RECORD_REWRITE=1 git commit ..." >&2
+  echo >&2
+  exit 1
+fi
+
+exit 0

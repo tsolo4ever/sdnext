@@ -52,6 +52,15 @@ package-lock.json
 /tmp
 /benchmarks
 .*/
+
+# Personal agent coordination and repository hooks are tracked explicitly.
+!/.agents/
+!/.agents/collab/
+!/.agents/collab/**
+/.agents/collab/locks/
+!/.githooks/
+!/.githooks/**
+
 cache
 tunableop_results*.csv
 
