@@ -7,9 +7,9 @@ private Forgejo namespace `oatiets` at
 `http://192.168.4.55:8081/forgejo/`, preserving Git history and verifying the
 destination before any GitHub-side retirement action.
 
-This plan authorizes no implementation until the user approves it. GitHub
-repositories will not be deleted, archived, renamed, or made inaccessible as
-part of the migration phase.
+The user approved the Git-first migration and local remote cutover. GitHub
+repositories were not deleted, archived, renamed, or made inaccessible as
+part of this phase.
 
 ## Current State
 
@@ -21,16 +21,25 @@ part of the migration phase.
 - The 12 in-scope repositories total approximately 781 MiB of GitHub-reported
   repository storage before any additional Git LFS or wiki data.
 - The destination namespace is `http://192.168.4.55:8081/forgejo/oatiets`.
-- Forgejo API and Git access require authentication. No non-interactive
-  Forgejo credential is currently available to the CLI, so destination
-  version, repository state, and feature support have not yet been verified.
+- Forgejo Git access is authenticated over SSH through the `forgejo-lan` host
+  alias and a dedicated Ed25519 key. The connection authenticates as
+  `oatiets`.
 - The host also serves a Homarr dashboard at `/boards/dashboard` and is
   restricted to the user's VPN/LAN.
-- The user accepted plain HTTP for this VPN/LAN-only migration. HTTPS or SSH
-  hardening is deferred and is not a phase-one blocker.
-- The user created the 12 private destination repositories manually.
-- The user approved a Git-first migration for all 12 in-scope private repositories and
-  repointing matching local checkouts after destination verification.
+- The user accepted the current VPN/LAN-only service exposure for this
+  migration. HTTPS and externally routable access remain deferred.
+- The user created and migrated the 12 private destination repositories.
+- All 12 destination repositories passed Git ref and default-branch
+  verification against GitHub before local cutover.
+- The Forgejo copy of `3D-Printer-setting` also passed a fresh LFS download and
+  SHA-256 verification for all 16 historical LFS objects.
+- Six local checkouts now use Forgejo as `origin` and retain GitHub as the
+  `github` fallback remote. Local working files were not modified.
+- `EZtap-Keyboard` remains GitHub-primary because its build depends on GitHub.
+  Its local remotes were not changed; its verified Forgejo repository remains
+  a mirror.
+- Five repositories have no matching local checkout and required no local
+  remote change.
 - The current SD.Next worktree has unrelated changes and submodule state; the
   migration must not stage, commit, or alter them.
 
@@ -51,12 +60,35 @@ part of the migration phase.
 | `sdnext-prompt-manager` | `main` | 1,225 |
 | `wumgr-ng` | `master` | 4,558 |
 
+## Execution Result
+
+| Repository | Forgejo verification | Local cutover |
+| --- | --- | --- |
+| `3D-Printer-setting` | Git refs plus 16 LFS objects verified | Forgejo `origin`; GitHub `github` |
+| `BV-Printer_Worstation` | Git refs verified | No local checkout |
+| `EZtap-Keyboard` | Git refs verified | GitHub remains `origin`; Forgejo is mirror only |
+| `EnigmaEx` | Git refs verified | No local checkout |
+| `Personal_MCP` | Git refs verified | Forgejo `origin`; three local commits published |
+| `ROSE-Login-Manager` | Git refs verified | Forgejo `origin`; two local commits published |
+| `Random-Projects` | Git refs verified | Forgejo `origin`; both local branches track Forgejo |
+| `VibeVoice-with_converter` | Git refs verified | No local checkout |
+| `Work-Macros-XLS` | Git refs verified | Forgejo `origin`; local `main` remains behind upstream |
+| `gear-calculator` | Git refs verified | No local checkout |
+| `sdnext-prompt-manager` | Git refs verified | Forgejo `origin`; 13 local commits published |
+| `wumgr-ng` | Git refs verified | No local checkout |
+
+The three Forgejo branches advanced by local-only commits intentionally no
+longer match the older GitHub branch tips. GitHub remains preserved as the
+fallback and was not force-updated.
+
 ## Explicitly Out of Scope
 
 - The 11 public repositories. They may be mirrored in a separately approved
   phase after the private migration is validated.
 - Deleting, archiving, transferring, renaming, or changing the visibility of
   any GitHub repository.
+- Repointing or deleting the GitHub copy of `EZtap-Keyboard` while its build
+  still depends on GitHub.
 - Changing a local working-copy remote before its corresponding Forgejo
   destination passes verification.
 - Migrating GitHub Actions secrets, deploy keys, webhooks, environments,
@@ -169,10 +201,10 @@ the Git migration.
 
 ## Approval Gate
 
-The user approved Git-first migration of all 12 in-scope repositories and local remote
-repointing after verification on 2026-10-01. Execution still requires:
+The user approved Git-first migration of all 12 in-scope repositories and
+local remote repointing on 2026-10-01. Migration verification and the approved
+local cutovers are complete.
 
-1. All 12 Forgejo destinations are private, exact-name, and empty.
-2. Authenticated Forgejo Git access is available through the current internal
-   HTTP endpoint without placing credentials in a URL or command.
-3. The `gear-calculator` pilot passes all validation checks before continuing.
+Any GitHub retirement remains gated on a successful access test from work over
+the VPN and separate explicit approval. `EZtap-Keyboard` is excluded from that
+retirement until its GitHub-dependent build has a replacement.

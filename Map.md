@@ -1,15 +1,23 @@
 # Current State
 
-- The user approved Git-first migration of the 12 remaining private repositories owned
-  by `tsolo4ever` and repointing matching local checkouts after verification.
-- GitHub CLI authentication works and the 12-repository source inventory is
-  complete.
-- The user created empty private destinations under Forgejo user `oatiets`.
+- The user migrated the 12 remaining private repositories owned by
+  `tsolo4ever` to private Forgejo repositories under `oatiets`.
+- All 12 Forgejo repositories passed Git ref and default-branch verification.
+- `3D-Printer-setting` additionally passed a fresh download and SHA-256 check
+  of all 16 historical Git LFS objects.
+- Six local checkouts now use Forgejo as `origin` and retain GitHub as the
+  `github` fallback: `3D-Printer-setting`, `Personal_MCP`,
+  `ROSE-Login-Manager`, `Random-Projects`, `Work-Macros-XLS`, and
+  `sdnext-prompt-manager`.
+- Local-only commits were safely published to Forgejo for `Personal_MCP` (3),
+  `ROSE-Login-Manager` (2), and `sdnext-prompt-manager` (13). Existing modified
+  and untracked files were preserved.
+- `EZtap-Keyboard` remains GitHub-primary because its build depends on GitHub.
+  Its local remotes were left untouched and Forgejo remains a verified mirror.
 - `myRose` was intentionally deleted by the user and is excluded from scope.
 - The Forgejo/Homarr host is VPN/LAN-only. The user accepted internal HTTP for
   this migration and deferred HTTPS/SSH hardening.
-- No repository has been cloned, pushed, archived, deleted, or otherwise
-  migrated.
+- No GitHub repository was archived, deleted, renamed, or made inaccessible.
 - The 11 public repositories are a possible later mirror phase and are not in
   the approved phase-one scope.
 
@@ -20,24 +28,25 @@
 
 # Next Steps
 
-1. Confirm all 12 Forgejo destinations are private, exact-name, and empty.
-2. Establish authenticated Forgejo Git access through a credential helper for
-   the current internal HTTP endpoint.
-3. Run and verify the `gear-calculator` pilot.
-4. If the pilot passes, migrate the remaining repositories in small batches.
-5. Preserve GitHub as the `github` remote and make Forgejo the new `origin` in
-   matching local checkouts after each repository verifies.
+1. Test Forgejo clone/fetch access from work through the VPN.
+2. Keep GitHub repositories during the soak period.
+3. Review any GitHub retirement as a separate destructive operation after the
+   VPN test; exclude `EZtap-Keyboard` until its build no longer requires GitHub.
+4. Review HTTPS and remote-access hardening separately.
+5. Decide later whether to mirror the 11 public repositories.
 
 # Important Context
 
 - The current SD.Next worktree already contains unrelated changes and
   submodule state. Preserve them and stage only task-owned documentation.
-- Forgejo API and Git probes require authentication; the current CLI has no
-  non-interactive Forgejo credential.
-- HTTPS or SSH transport hardening is a deferred infrastructure task, not a
-  phase-one migration blocker.
-- GitHub remains authoritative through the migration and soak period. Any
-  GitHub archive or deletion is a later destructive action requiring explicit
-  approval.
+- Forgejo SSH Git access uses the `forgejo-lan` alias and a dedicated Ed25519
+  key. Do not copy the private key into repository files.
+- Git LFS is not installed system-wide. Migration verification used a
+  checksum-verified portable Git LFS 3.8.0 binary under `tmp/`.
+- HTTPS and remote-access hardening are deferred infrastructure tasks, not
+  phase-one migration blockers.
+- GitHub remains the fallback through the soak period. Any GitHub archive or
+  deletion is a later destructive action requiring explicit approval and a
+  successful work-VPN test.
 - Issues, pull requests, releases, wikis, permissions, webhooks, and secrets
   are not part of this Git-first phase.
