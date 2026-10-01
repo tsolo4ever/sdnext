@@ -1,11 +1,11 @@
 # Current State
 
-- The user approved Git-first migration of all 13 private repositories owned
+- The user approved Git-first migration of the 12 remaining private repositories owned
   by `tsolo4ever` and repointing matching local checkouts after verification.
-- GitHub CLI authentication works and the 13-repository source inventory is
+- GitHub CLI authentication works and the 12-repository source inventory is
   complete.
-- The user is creating empty private destinations under Forgejo user
-  `oatiets`.
+- The user created empty private destinations under Forgejo user `oatiets`.
+- `myRose` was intentionally deleted by the user and is excluded from scope.
 - The Forgejo/Homarr host is VPN/LAN-only. The user accepted internal HTTP for
   this migration and deferred HTTPS/SSH hardening.
 - No repository has been cloned, pushed, archived, deleted, or otherwise
@@ -20,7 +20,7 @@
 
 # Next Steps
 
-1. Confirm all 13 Forgejo destinations are private, exact-name, and empty.
+1. Confirm all 12 Forgejo destinations are private, exact-name, and empty.
 2. Establish authenticated Forgejo Git access through a credential helper for
    the current internal HTTP endpoint.
 3. Run and verify the `gear-calculator` pilot.

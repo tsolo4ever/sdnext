@@ -2,7 +2,7 @@
 
 ## Objective
 
-Move the 13 private repositories owned by `tsolo4ever` from GitHub to the
+Move the 12 remaining private repositories owned by `tsolo4ever` from GitHub to the
 private Forgejo namespace `oatiets` at
 `http://192.168.4.55:8081/forgejo/`, preserving Git history and verifying the
 destination before any GitHub-side retirement action.
@@ -15,8 +15,10 @@ part of the migration phase.
 
 - GitHub CLI authentication is active for `tsolo4ever` with private-repository
   read/write access.
-- The account owns 24 repositories: 13 private and 11 public.
-- The 13 private repositories total approximately 787 MiB of GitHub-reported
+- The initial account inventory contained 24 repositories: 13 private and 11
+  public. The user subsequently deleted `myRose` intentionally, leaving 12
+  private repositories in migration scope.
+- The 12 in-scope repositories total approximately 781 MiB of GitHub-reported
   repository storage before any additional Git LFS or wiki data.
 - The destination namespace is `http://192.168.4.55:8081/forgejo/oatiets`.
 - Forgejo API and Git access require authentication. No non-interactive
@@ -26,13 +28,13 @@ part of the migration phase.
   restricted to the user's VPN/LAN.
 - The user accepted plain HTTP for this VPN/LAN-only migration. HTTPS or SSH
   hardening is deferred and is not a phase-one blocker.
-- The user is creating the 13 private destination repositories manually.
-- The user approved a Git-first migration for all 13 private repositories and
+- The user created the 12 private destination repositories manually.
+- The user approved a Git-first migration for all 12 in-scope private repositories and
   repointing matching local checkouts after destination verification.
 - The current SD.Next worktree has unrelated changes and submodule state; the
   migration must not stage, commit, or alter them.
 
-## Phase 1 Scope: Private Repositories
+## Phase 1 Scope: 12 Private Repositories
 
 | Repository | Default branch | Reported size (KiB) |
 | --- | --- | ---: |
@@ -46,7 +48,6 @@ part of the migration phase.
 | `VibeVoice-with_converter` | `main` | 262,586 |
 | `Work-Macros-XLS` | `main` | 292,068 |
 | `gear-calculator` | `main` | 21 |
-| `myRose` | `main` | 6,297 |
 | `sdnext-prompt-manager` | `main` | 1,225 |
 | `wumgr-ng` | `master` | 4,558 |
 
@@ -66,7 +67,7 @@ part of the migration phase.
 
 ## Preconditions
 
-1. Every Forgejo destination repository exists under `oatiets`, is private,
+1. Every one of the 12 Forgejo destination repositories exists under `oatiets`, is private,
    uses the exact source name, and is empty. Do not initialize it with a
    README, license, or `.gitignore`.
 2. Establish authenticated Forgejo Git access through the current internal
@@ -168,10 +169,10 @@ the Git migration.
 
 ## Approval Gate
 
-The user approved Git-first migration of all 13 repositories and local remote
+The user approved Git-first migration of all 12 in-scope repositories and local remote
 repointing after verification on 2026-10-01. Execution still requires:
 
-1. All 13 Forgejo destinations are private, exact-name, and empty.
+1. All 12 Forgejo destinations are private, exact-name, and empty.
 2. Authenticated Forgejo Git access is available through the current internal
    HTTP endpoint without placing credentials in a URL or command.
 3. The `gear-calculator` pilot passes all validation checks before continuing.
