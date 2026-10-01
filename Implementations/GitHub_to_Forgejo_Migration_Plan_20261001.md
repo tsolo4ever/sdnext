@@ -27,6 +27,8 @@ part of the migration phase.
 - The user accepted plain HTTP for this VPN/LAN-only migration. HTTPS or SSH
   hardening is deferred and is not a phase-one blocker.
 - The user is creating the 13 private destination repositories manually.
+- The user approved a Git-first migration for all 13 private repositories and
+  repointing matching local checkouts after destination verification.
 - The current SD.Next worktree has unrelated changes and submodule state; the
   migration must not stage, commit, or alter them.
 
@@ -54,7 +56,8 @@ part of the migration phase.
   phase after the private migration is validated.
 - Deleting, archiving, transferring, renaming, or changing the visibility of
   any GitHub repository.
-- Changing local working-copy remotes during the initial migration.
+- Changing a local working-copy remote before its corresponding Forgejo
+  destination passes verification.
 - Migrating GitHub Actions secrets, deploy keys, webhooks, environments,
   branch protection, collaborators, or organization permissions without a
   separate inventory and approval.
@@ -97,8 +100,9 @@ part of the migration phase.
 - Do not copy GitHub implementation refs such as pull-request refs.
 - Set the Forgejo default branch to match GitHub.
 - Compare source and destination refs and perform a fresh-clone smoke check.
-- Stop for user confirmation after the pilot. Do not proceed if any SHA,
-  object, visibility, or default-branch check fails.
+- If the pilot passes every check, continue with the remaining approved
+  repositories in small batches. Stop immediately if any SHA, object,
+  visibility, or default-branch check fails.
 
 ### 3. Remaining Private Repositories
 
@@ -132,8 +136,10 @@ wikis, permissions, webhooks, or secrets. Choose one of these before execution:
 - Verify LFS object availability with a fresh destination clone when LFS is
   used.
 - Confirm submodule URLs and release assets separately.
-- Update local working-copy remotes only after the corresponding destination
-  passes verification and the user approves cutover.
+- Update matching local working-copy remotes only after the corresponding
+  destination passes verification. Preserve the former GitHub `origin` as a
+  `github` remote, add Forgejo as the new `origin`, fetch it, and repoint local
+  branch upstreams only where matching Forgejo branches exist.
 - Keep GitHub repositories unchanged during a soak period. Any later archive
   or deletion is a separate destructive operation requiring explicit approval.
 
@@ -162,10 +168,10 @@ the Git migration.
 
 ## Approval Gate
 
-Implementation may begin only after the user confirms:
+The user approved Git-first migration of all 13 repositories and local remote
+repointing after verification on 2026-10-01. Execution still requires:
 
 1. All 13 Forgejo destinations are private, exact-name, and empty.
 2. Authenticated Forgejo Git access is available through the current internal
    HTTP endpoint without placing credentials in a URL or command.
-3. Git-first migration or full project-metadata migration.
-4. Approval to run only the `gear-calculator` pilot first.
+3. The `gear-calculator` pilot passes all validation checks before continuing.

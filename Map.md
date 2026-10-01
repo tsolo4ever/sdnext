@@ -1,7 +1,7 @@
 # Current State
 
-- Planning a GitHub-to-Forgejo migration for the 13 private repositories owned
-  by `tsolo4ever`.
+- The user approved Git-first migration of all 13 private repositories owned
+  by `tsolo4ever` and repointing matching local checkouts after verification.
 - GitHub CLI authentication works and the 13-repository source inventory is
   complete.
 - The user is creating empty private destinations under Forgejo user
@@ -23,9 +23,10 @@
 1. Confirm all 13 Forgejo destinations are private, exact-name, and empty.
 2. Establish authenticated Forgejo Git access through a credential helper for
    the current internal HTTP endpoint.
-3. Choose Git-first or full project-metadata migration.
-4. Approve the `gear-calculator` pilot.
-5. Run and verify only the pilot, then stop for feedback.
+3. Run and verify the `gear-calculator` pilot.
+4. If the pilot passes, migrate the remaining repositories in small batches.
+5. Preserve GitHub as the `github` remote and make Forgejo the new `origin` in
+   matching local checkouts after each repository verifies.
 
 # Important Context
 
@@ -38,3 +39,5 @@
 - GitHub remains authoritative through the migration and soak period. Any
   GitHub archive or deletion is a later destructive action requiring explicit
   approval.
+- Issues, pull requests, releases, wikis, permissions, webhooks, and secrets
+  are not part of this Git-first phase.
