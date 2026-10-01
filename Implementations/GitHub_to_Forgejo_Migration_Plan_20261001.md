@@ -22,9 +22,10 @@ part of the migration phase.
 - Forgejo API and Git access require authentication. No non-interactive
   Forgejo credential is currently available to the CLI, so destination
   version, repository state, and feature support have not yet been verified.
-- The supplied Forgejo URL uses unencrypted HTTP. A secure SSH or HTTPS
-  transport, or an explicit risk decision, is required before credentials are
-  used for migration.
+- The host also serves a Homarr dashboard at `/boards/dashboard` and is
+  restricted to the user's VPN/LAN.
+- The user accepted plain HTTP for this VPN/LAN-only migration. HTTPS or SSH
+  hardening is deferred and is not a phase-one blocker.
 - The user is creating the 13 private destination repositories manually.
 - The current SD.Next worktree has unrelated changes and submodule state; the
   migration must not stage, commit, or alter them.
@@ -65,9 +66,9 @@ part of the migration phase.
 1. Every Forgejo destination repository exists under `oatiets`, is private,
    uses the exact source name, and is empty. Do not initialize it with a
    README, license, or `.gitignore`.
-2. Confirm an authenticated Forgejo transport. SSH or HTTPS is preferred.
-   Sending repository credentials over plain HTTP is not acceptable without
-   an explicit risk decision.
+2. Establish authenticated Forgejo Git access through the current internal
+   HTTP endpoint. Keep credentials in a credential helper; never embed them in
+   remote URLs, commands, logs, or planning documents.
 3. Confirm sufficient Forgejo storage for the Git repositories, LFS objects,
    releases, and future growth.
 4. Determine the installed Forgejo version and its supported GitHub migration
@@ -152,11 +153,19 @@ repositories to Forgejo while leaving GitHub public and authoritative unless
 the user explicitly chooses another policy. Phase 2 must have its own scope,
 destination inventory, and cutover decision.
 
+## Deferred Infrastructure Follow-up
+
+After the repository migration, review transport hardening for the
+VPN/LAN-only service. Prefer either HTTPS at the existing reverse proxy or
+Forgejo SSH clone/push access. This is tracked separately so it does not block
+the Git migration.
+
 ## Approval Gate
 
 Implementation may begin only after the user confirms:
 
 1. All 13 Forgejo destinations are private, exact-name, and empty.
-2. The authenticated Forgejo transport to use, preferably SSH or HTTPS.
+2. Authenticated Forgejo Git access is available through the current internal
+   HTTP endpoint without placing credentials in a URL or command.
 3. Git-first migration or full project-metadata migration.
 4. Approval to run only the `gear-calculator` pilot first.
