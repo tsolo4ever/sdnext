@@ -33,11 +33,11 @@ part of this phase.
   verification against GitHub before local cutover.
 - The Forgejo copy of `3D-Printer-setting` also passed a fresh LFS download and
   SHA-256 verification for all 16 historical LFS objects.
-- Six local checkouts now use Forgejo as `origin` and retain GitHub as the
+- Seven local checkouts now use Forgejo as `origin` and retain GitHub as the
   `github` fallback remote. Local working files were not modified.
-- `EZtap-Keyboard` remains GitHub-primary because its build depends on GitHub.
-  Its local remotes were not changed; its verified Forgejo repository remains
-  a mirror.
+- `EZtap-Keyboard` uses Forgejo as its primary `origin`. GitHub is retained as
+  the explicit `github` build mirror and receives pushes only when a GitHub
+  Actions build is wanted; no automatic dual-push configuration is present.
 - Five repositories have no matching local checkout and required no local
   remote change.
 - The current SD.Next worktree has unrelated changes and submodule state; the
@@ -66,7 +66,7 @@ part of this phase.
 | --- | --- | --- |
 | `3D-Printer-setting` | Git refs plus 16 LFS objects verified | Forgejo `origin`; GitHub `github` |
 | `BV-Printer_Worstation` | Git refs verified | No local checkout |
-| `EZtap-Keyboard` | Git refs verified | GitHub remains `origin`; Forgejo is mirror only |
+| `EZtap-Keyboard` | Git refs verified | Forgejo `origin`; GitHub `github` build mirror; two local branches and divergent `main` backup published |
 | `EnigmaEx` | Git refs verified | No local checkout |
 | `Personal_MCP` | Git refs verified | Forgejo `origin`; three local commits published |
 | `ROSE-Login-Manager` | Git refs verified | Forgejo `origin`; two local commits published |
@@ -87,7 +87,7 @@ fallback and was not force-updated.
   phase after the private migration is validated.
 - Deleting, archiving, transferring, renaming, or changing the visibility of
   any GitHub repository.
-- Repointing or deleting the GitHub copy of `EZtap-Keyboard` while its build
+- Deleting or retiring the GitHub copy of `EZtap-Keyboard` while its build
   still depends on GitHub.
 - Changing a local working-copy remote before its corresponding Forgejo
   destination passes verification.

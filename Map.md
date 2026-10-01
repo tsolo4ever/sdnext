@@ -5,15 +5,17 @@
 - All 12 Forgejo repositories passed Git ref and default-branch verification.
 - `3D-Printer-setting` additionally passed a fresh download and SHA-256 check
   of all 16 historical Git LFS objects.
-- Six local checkouts now use Forgejo as `origin` and retain GitHub as the
+- Seven local checkouts now use Forgejo as `origin` and retain GitHub as the
   `github` fallback: `3D-Printer-setting`, `Personal_MCP`,
   `ROSE-Login-Manager`, `Random-Projects`, `Work-Macros-XLS`, and
-  `sdnext-prompt-manager`.
+  `sdnext-prompt-manager`, plus `EZtap-Keyboard`.
 - Local-only commits were safely published to Forgejo for `Personal_MCP` (3),
   `ROSE-Login-Manager` (2), and `sdnext-prompt-manager` (13). Existing modified
   and untracked files were preserved.
-- `EZtap-Keyboard` remains GitHub-primary because its build depends on GitHub.
-  Its local remotes were left untouched and Forgejo remains a verified mirror.
+- `EZtap-Keyboard` is Forgejo-primary. GitHub remains the explicit `github`
+  build mirror and receives pushes only when a GitHub Actions build is wanted;
+  there is no automatic dual push. Its two local-only branches and a backup of
+  its divergent local `main` were published to Forgejo.
 - `myRose` was intentionally deleted by the user and is excluded from scope.
 - The Forgejo/Homarr host is VPN/LAN-only. The user accepted internal HTTP for
   this migration and deferred HTTPS/SSH hardening.
