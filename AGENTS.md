@@ -13,7 +13,9 @@ more specific guidance as well.
 - Store repository-wide plans in `Implementations/` and component-specific
   plans in that component's `Implementations/` folder.
 - Get user approval before implementing a medium or large plan.
-- Stop and confirm scope before touching six or more files.
+- Stop and confirm scope before touching six or more non-documentation files.
+  Documentation files, including Markdown files such as `.md`, do not count
+  toward the six-file approval threshold.
 - Work on one component and one roadmap phase at a time.
 
 ## Development workflow
@@ -69,7 +71,8 @@ more specific guidance as well.
 - Inventory and classify exact targets before moving, renaming, merging,
   archiving, deleting, or mutating stored data.
 - Obtain explicit approval for destructive actions, bulk operations, database
-  changes, or work affecting six or more paths.
+  changes, or work affecting six or more non-documentation paths.
+  Documentation paths do not count toward this six-path approval threshold.
 - Prefer reversible operations and preserve Git history with `git mv` where
   appropriate.
 - Never delete user data, models, extensions, outputs, backups, or operational
